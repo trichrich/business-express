@@ -1,653 +1,100 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Business Express</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
   <style>
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(180deg, #0b1220, #0f172a);
-      color: #0f172a;
+      font-family: Arial;
+      background:#0b132b;
+      color:white;
+      padding:20px;
     }
-    .wrap {
-      min-height: 100vh;
-      padding: 20px;
-      display: grid;
-      place-items: center;
+    input, button {
+      width:100%;
+      padding:12px;
+      margin:6px 0;
+      border-radius:10px;
+      border:none;
     }
-    .shell {
-      width: 100%;
-      max-width: 1180px;
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 20px;
+    button {
+      background:#1c2541;
+      color:white;
     }
-    .panel, .card {
-      background: white;
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 14px 34px rgba(0,0,0,.18);
-    }
-    .dark {
-      background: linear-gradient(180deg, #111827, #0f172a);
-      color: white;
-    }
-    h1,h2,h3,h4,p { margin-top: 0; }
-    .muted { color: #64748b; }
-    .dark .muted { color: #cbd5e1; }
-    .stack { display: grid; gap: 14px; }
-    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
-    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
-    .nav { display: grid; gap: 10px; }
-    .nav button, .tabs button, .action-btn, button {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 14px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button.primary { background: #0f172a; color: white; }
-    button.secondary { background: white; color: #0f172a; border: 1px solid #cbd5e1; }
-    .nav button.active { background: white; color: #0f172a; }
-    .nav button:not(.active) { background: rgba(255,255,255,.08); color: white; }
-    input, select, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid #cbd5e1;
-      font-size: 14px;
-      background: white;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-    .stat, .mini, .list-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 16px;
-      background: #f8fafc;
-    }
-    .row { display: flex; gap: 12px; }
-    .row > * { flex: 1; }
-    .hidden { display: none !important; }
-    .message {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-    }
-    .success { background: #ecfdf5; color: #166534; }
-    .error { background: #fef2f2; color: #991b1b; }
-    .warn { background: #fffbeb; color: #92400e; }
-    .code {
-      background: #020617;
-      color: #e2e8f0;
-      padding: 14px;
-      border-radius: 14px;
-      overflow: auto;
-      white-space: pre-wrap;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #e2e8f0;
-      color: #334155;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .invoice-box {
-      border: 1px dashed #cbd5e1;
-      border-radius: 16px;
-      padding: 16px;
-      background: #fff;
-    }
-    @media (max-width: 960px) {
-      .shell { grid-template-columns: 1fr; }
-      .grid4, .grid3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      .grid2 { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 640px) {
-      .grid4, .grid3 { grid-template-columns: 1fr; }
-      .row { flex-direction: column; }
+    .card {
+      background:white;
+      color:black;
+      padding:10px;
+      border-radius:10px;
+      margin:5px 0;
     }
   </style>
 </head>
+
 <body>
-  <div class="wrap">
-    <div class="shell">
-      <aside class="panel dark">
-        <h1>Business Express</h1>
-        <p class="muted">Business dashboard, customers, payments, invoices, services, and settings in one app.</p><div class="stack">
-      <div class="mini">
-        <h4>System</h4>
-        <p class="muted">Live sign up and login with Supabase.</p>
-      </div>
-      <div class="mini">
-        <h4>Business Tools</h4>
-        <p class="muted">Customers, payments, invoices, and services.</p>
-      </div>
-    </div>
 
-    <div id="side-nav" class="nav" style="margin-top:18px;">
-      <button class="active" data-view="dashboard">Dashboard</button>
-      <button data-view="customers">Customers</button>
-      <button data-view="payments">Payments</button>
-      <button data-view="invoices">Invoices</button>
-      <button data-view="services">Services</button>
-      <button data-view="admin">Admin</button>
-      <button data-view="settings">Settings</button>
-      <button data-view="setup">Setup</button>
-    </div>
-  </aside>
+<h2>Business Express</h2>
 
-  <main class="card">
-    <div id="auth-view">
-      <div class="topbar">
-        <div>
-          <h2>Welcome</h2>
-          <p class="muted">Create your account or sign in to continue.</p>
-        </div>
-      </div>
-
-      <div class="row" style="margin-bottom:14px;">
-        <button id="show-login" class="primary">Login</button>
-        <button id="show-signup" class="secondary">Sign Up</button>
-      </div>
-
-      <form id="login-form" class="stack">
-        <input id="login-email" type="email" placeholder="Email" />
-        <input id="login-password" type="password" placeholder="Password" />
-        <button type="submit" class="primary">Log In</button>
-      </form>
-
-      <form id="signup-form" class="stack hidden">
-        <div class="grid2">
-          <input id="signup-name" placeholder="Full Name" />
-          <input id="signup-business" placeholder="Business Name" />
-        </div>
-        <div class="grid2">
-          <input id="signup-phone" placeholder="Phone" />
-          <input id="signup-email" type="email" placeholder="Email" />
-        </div>
-        <div class="grid2">
-          <input id="signup-password" type="password" placeholder="Password" />
-          <input id="signup-confirm" type="password" placeholder="Confirm Password" />
-        </div>
-        <button type="submit" class="primary">Create Account</button>
-      </form>
-    </div>
-
-    <div id="app-view" class="hidden">
-      <div class="topbar">
-        <div>
-          <h2 id="welcome-text">Dashboard</h2>
-          <p class="muted">Manage your business from one place.</p>
-        </div>
-        <div class="row" style="max-width:320px;">
-          <button id="print-invoice-btn" class="secondary">Print Invoice</button>
-          <button id="logout-btn" class="primary">Logout</button>
-        </div>
-      </div>
-
-      <section id="dashboard-section">
-        <div class="grid4">
-          <div class="stat"><div class="muted">Customers</div><h3 id="stat-customers">0</h3></div>
-          <div class="stat"><div class="muted">Payments</div><h3 id="stat-payments">0</h3></div>
-          <div class="stat"><div class="muted">Revenue</div><h3 id="stat-revenue">GHS 0</h3></div>
-          <div class="stat"><div class="muted">Services</div><h3 id="stat-services">0</h3></div>
-        </div>
-        <div class="grid2" style="margin-top:16px;">
-          <div class="list-item">
-            <h3>Recent Customers</h3>
-            <div id="dashboard-customers" class="stack"></div>
-          </div>
-          <div class="list-item">
-            <h3>Recent Payments</h3>
-            <div id="dashboard-payments" class="stack"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="customers-section" class="hidden">
-        <div class="grid2">
-          <div class="list-item">
-            <h3>Add Customer</h3>
-            <div class="stack">
-              <input id="customer-name" placeholder="Customer Name" />
-              <input id="customer-phone" placeholder="Phone" />
-              <input id="customer-email" placeholder="Email" />
-              <select id="customer-status">
-                <option>Active</option>
-                <option>New</option>
-                <option>Pending</option>
-              </select>
-              <button id="add-customer-btn" class="primary">Add Customer</button>
-            </div>
-          </div>
-          <div class="list-item">
-            <h3>Customer List</h3>
-            <div id="customers-list" class="stack"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="payments-section" class="hidden">
-        <div class="grid2">
-          <div class="list-item">
-            <h3>Record Payment</h3>
-            <div class="stack">
-              <input id="payment-customer" placeholder="Customer Name" />
-              <input id="payment-amount" type="number" placeholder="Amount" />
-              <select id="payment-method">
-                <option>Mobile Money</option>
-                <option>Cash</option>
-                <option>Bank Transfer</option>
-                <option>Card</option>
-              </select>
-              <input id="payment-reference" placeholder="Reference" />
-              <button id="add-payment-btn" class="primary">Record Payment</button>
-            </div>
-          </div>
-          <div class="list-item">
-            <h3>Recent Payments</h3>
-            <div id="payments-list" class="stack"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="invoices-section" class="hidden">
-        <div class="grid2">
-          <div class="list-item">
-            <h3>Create Invoice</h3>
-            <div class="stack">
-              <input id="invoice-customer" placeholder="Customer Name" />
-              <input id="invoice-item" placeholder="Item / Service" />
-              <input id="invoice-amount" type="number" placeholder="Amount" />
-              <textarea id="invoice-note" placeholder="Note"></textarea>
-              <button id="create-invoice-btn" class="primary">Create Invoice</button>
-            </div>
-          </div>
-          <div class="list-item">
-            <h3>Invoice Preview</h3>
-            <div id="invoice-preview" class="invoice-box">
-              <strong>Business Express</strong>
-              <p class="muted">No invoice created yet.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="services-section" class="hidden">
-        <div class="grid2">
-          <div class="list-item">
-            <h3>Add Service</h3>
-            <div class="stack">
-              <input id="service-name" placeholder="Service Name" />
-              <input id="service-price" type="number" placeholder="Price" />
-              <textarea id="service-description" placeholder="Service Description"></textarea>
-              <button id="add-service-btn" class="primary">Add Service</button>
-            </div>
-          </div>
-          <div class="list-item">
-            <h3>Service List</h3>
-            <div id="services-list" class="stack"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="admin-section" class="hidden">
-        <div class="grid3">
-          <div class="stat"><div class="muted">Total Records</div><h3 id="admin-records">0</h3></div>
-          <div class="stat"><div class="muted">Pending Customers</div><h3 id="admin-pending">0</h3></div>
-          <div class="stat"><div class="muted">Invoice Amount</div><h3 id="admin-invoice">GHS 0</h3></div>
-        </div>
-        <div class="list-item" style="margin-top:16px;">
-          <h3>Admin Summary</h3>
-          <p class="muted">Use this page to view the health of your business and basic totals.</p>
-        </div>
-      </section>
-
-      <section id="settings-section" class="hidden">
-        <div class="grid2">
-          <div class="stat"><div class="muted">Full Name</div><h4 id="setting-name">-</h4></div>
-          <div class="stat"><div class="muted">Business Name</div><h4 id="setting-business">-</h4></div>
-          <div class="stat"><div class="muted">Phone</div><h4 id="setting-phone">-</h4></div>
-          <div class="stat"><div class="muted">Email</div><h4 id="setting-email">-</h4></div>
-        </div>
-      </section>
-
-      <section id="setup-section" class="hidden">
-        <div class="list-item">
-          <h3>Supabase Setup SQL</h3>
-          <p class="muted">Run this in Supabase SQL Editor for online storage.</p>
-          <div class="code" id="sql-box"></div>
-        </div>
-      </section>
-    </div>
-
-    <div id="message"></div>
-  </main>
+<!-- LOGIN -->
+<div id="auth">
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="signUp()">Sign Up</button>
+  <button onclick="login()">Login</button>
 </div>
 
-  </div>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script>
-    const SUPABASE_URL = sb_publishable_XSPwDGRa584xop-M1Ej_pA_qIz5CsN9';
-    const SUPABASE_KEY = 'https://ivprogbofwetirjrvgux.supabase.co';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+<!-- APP -->
+<div id="app" style="display:none">
 
-    const setupSQL = `create table if not exists public.customers (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  name text not null,
-  phone text not null,
-  email text,
-  status text default 'Active',
-  created_at timestamptz default now()
+  <h3>Add Customer</h3>
+  <input id="name" placeholder="Customer name">
+  <button onclick="addCustomer()">Add</button>
+
+  <h3>Customers</h3>
+  <div id="list"></div>
+
+</div>
+
+<script>
+const client = supabase.createClient(
+  "https://ivprogbofwetirjrvgux.supabase.co",
+  "sb_publishable_XSPwDGRa584xop-M1Ej_pA_qIz5CsN9"
 );
 
-create table if not exists public.payments (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  customer text not null,
-  amount numeric not null,
-  method text not null,
-  reference text,
-  created_at timestamptz default now()
-);
+async function signUp(){
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  await client.auth.signUp({ email, password });
+  alert("Account created");
+}
 
-create table if not exists public.services (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  name text not null,
-  price numeric not null,
-  description text,
-  created_at timestamptz default now()
-);
+async function login(){
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
 
-alter table public.customers enable row level security;
-alter table public.payments enable row level security;
-alter table public.services enable row level security;
+  const { data } = await client.auth.signInWithPassword({ email, password });
 
-create policy if not exists "Users read own customers" on public.customers for select using (auth.uid() = user_id);
-create policy if not exists "Users insert own customers" on public.customers for insert with check (auth.uid() = user_id);
-create policy if not exists "Users read own payments" on public.payments for select using (auth.uid() = user_id);
-create policy if not exists "Users insert own payments" on public.payments for insert with check (auth.uid() = user_id);
-create policy if not exists "Users read own services" on public.services for select using (auth.uid() = user_id);
-create policy if not exists "Users insert own services" on public.services for insert with check (auth.uid() = user_id);`;
+  if(data.user){
+    document.getElementById("auth").style.display="none";
+    document.getElementById("app").style.display="block";
+    loadCustomers();
+  }
+}
 
-    let currentUser = null;
-    let profile = {};
-    let customers = [];
-    let payments = [];
-    let services = [];
-    let latestInvoiceAmount = 0;
+async function addCustomer(){
+  const name = document.getElementById("name").value;
+  await client.from("customers").insert([{ name }]);
+  loadCustomers();
+}
 
-    const authView = document.getElementById('auth-view');
-    const appView = document.getElementById('app-view');
-    const messageBox = document.getElementById('message');
-    document.getElementById('sql-box').textContent = setupSQL;
+async function loadCustomers(){
+  const { data } = await client.from("customers").select("*");
+  document.getElementById("list").innerHTML =
+    data.map(i => `<div class="card">${i.name}</div>`).join("");
+}
+</script>
 
-    function showMessage(text, type = 'success') {
-      messageBox.className = 'message ' + type;
-      messageBox.textContent = text;
-    }
-
-    function clearMessage() {
-      messageBox.className = '';
-      messageBox.textContent = '';
-    }
-
-    function switchAuth(mode) {
-      const loginForm = document.getElementById('login-form');
-      const signupForm = document.getElementById('signup-form');
-      const showLogin = document.getElementById('show-login');
-      const showSignup = document.getElementById('show-signup');
-      if (mode === 'login') {
-        loginForm.classList.remove('hidden');
-        signupForm.classList.add('hidden');
-        showLogin.className = 'primary';
-        showSignup.className = 'secondary';
-      } else {
-        signupForm.classList.remove('hidden');
-        loginForm.classList.add('hidden');
-        showSignup.className = 'primary';
-        showLogin.className = 'secondary';
-      }
-      clearMessage();
-    }
-
-    function switchSection(view) {
-      ['dashboard','customers','payments','invoices','services','admin','settings','setup'].forEach(name => {
-        document.getElementById(name + '-section').classList.add('hidden');
-      });
-      document.getElementById(view + '-section').classList.remove('hidden');
-      document.querySelectorAll('#side-nav button').forEach(btn => btn.classList.remove('active'));
-      const activeBtn = document.querySelector(`#side-nav button[data-view="${view}"]`);
-      if (activeBtn) activeBtn.classList.add('active');
-      document.getElementById('welcome-text').textContent = view.charAt(0).toUpperCase() + view.slice(1);
-    }
-
-    function itemCard(title, subtitle, extra = '') {
-      return `<div class="mini"><strong>${title}</strong><br><span class="muted">${subtitle}</span>${extra ? `<br><span class="badge">${extra}</span>` : ''}</div>`;
-    }
-
-    function renderAll() {
-      document.getElementById('stat-customers').textContent = customers.length;
-      document.getElementById('stat-payments').textContent = payments.length;
-      document.getElementById('stat-services').textContent = services.length;
-      const revenue = payments.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      document.getElementById('stat-revenue').textContent = 'GHS ' + revenue.toLocaleString();
-
-      document.getElementById('dashboard-customers').innerHTML = customers.length
-        ? customers.slice(0, 4).map(c => itemCard(c.name, c.phone, c.status || 'Active')).join('')
-        : '<div class="mini">No customers yet.</div>';
-
-      document.getElementById('dashboard-payments').innerHTML = payments.length
-        ? payments.slice(0, 4).map(p => itemCard(p.customer, 'GHS ' + p.amount, p.method)).join('')
-        : '<div class="mini">No payments yet.</div>';
-
-      document.getElementById('customers-list').innerHTML = customers.length
-        ? customers.map(c => itemCard(c.name, c.phone, c.status || 'Active')).join('')
-        : '<div class="mini">No customers yet.</div>';
-
-      document.getElementById('payments-list').innerHTML = payments.length
-        ? payments.map(p => itemCard(p.customer, 'GHS ' + p.amount, p.method)).join('')
-        : '<div class="mini">No payments yet.</div>';
-
-      document.getElementById('services-list').innerHTML = services.length
-        ? services.map(s => itemCard(s.name, 'GHS ' + s.price, s.description || 'Service')).join('')
-        : '<div class="mini">No services yet.</div>';
-
-      document.getElementById('setting-name').textContent = profile.full_name || '-';
-      document.getElementById('setting-business').textContent = profile.business_name || '-';
-      document.getElementById('setting-phone').textContent = profile.phone || '-';
-      document.getElementById('setting-email').textContent = currentUser?.email || '-';
-      document.getElementById('admin-records').textContent = customers.length + payments.length + services.length;
-      document.getElementById('admin-pending').textContent = customers.filter(c => (c.status || '').toLowerCase() === 'pending').length;
-      document.getElementById('admin-invoice').textContent = 'GHS ' + (Number(latestInvoiceAmount) || 0).toLocaleString();
-    }
-
-    async function loadTable(table) {
-      const { data, error } = await supabaseClient.from(table).select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      if (error) throw error;
-      return data || [];
-    }
-
-    async function loadData() {
-      if (!currentUser) return;
-      try {
-        customers = await loadTable('customers');
-        payments = await loadTable('payments');
-        services = await loadTable('services');
-      } catch {
-        customers = JSON.parse(localStorage.getItem('be_customers') || '[]');
-        payments = JSON.parse(localStorage.getItem('be_payments') || '[]');
-        services = JSON.parse(localStorage.getItem('be_services') || '[]');
-      }
-      renderAll();
-    }
-
-    async function saveRecord(table, record, storageKey, localArray) {
-      try {
-        const { error } = await supabaseClient.from(table).insert([record]);
-        if (error) throw error;
-      } catch {
-        localArray.unshift(record);
-        localStorage.setItem(storageKey, JSON.stringify(localArray));
-      }
-    }
-
-    async function addCustomer() {
-      const name = document.getElementById('customer-name').value.trim();
-      const phone = document.getElementById('customer-phone').value.trim();
-      const email = document.getElementById('customer-email').value.trim();
-      const status = document.getElementById('customer-status').value;
-      if (!name || !phone) return showMessage('Enter customer name and phone.', 'warn');
-      const record = { user_id: currentUser.id, name, phone, email, status };
-      await saveRecord('customers', record, 'be_customers', customers);
-      document.getElementById('customer-name').value = '';
-      document.getElementById('customer-phone').value = '';
-      document.getElementById('customer-email').value = '';
-      await loadData();
-      showMessage('Customer added.', 'success');
-    }
-
-    async function addPayment() {
-      const customer = document.getElementById('payment-customer').value.trim();
-      const amount = document.getElementById('payment-amount').value.trim();
-      const method = document.getElementById('payment-method').value;
-      const reference = document.getElementById('payment-reference').value.trim();
-      if (!customer || !amount) return showMessage('Enter customer and amount.', 'warn');
-      const record = { user_id: currentUser.id, customer, amount, method, reference };
-      await saveRecord('payments', record, 'be_payments', payments);
-      document.getElementById('payment-customer').value = '';
-      document.getElementById('payment-amount').value = '';
-      document.getElementById('payment-reference').value = '';
-      await loadData();
-      showMessage('Payment recorded.', 'success');
-    }
-
-    async function addService() {
-      const name = document.getElementById('service-name').value.trim();
-      const price = document.getElementById('service-price').value.trim();
-      const description = document.getElementById('service-description').value.trim();
-      if (!name || !price) return showMessage('Enter service name and price.', 'warn');
-      const record = { user_id: currentUser.id, name, price, description };
-      await saveRecord('services', record, 'be_services', services);
-      document.getElementById('service-name').value = '';
-      document.getElementById('service-price').value = '';
-      document.getElementById('service-description').value = '';
-      await loadData();
-      showMessage('Service added.', 'success');
-    }
-
-    function createInvoice() {
-      const customer = document.getElementById('invoice-customer').value.trim();
-      const item = document.getElementById('invoice-item').value.trim();
-      const amount = document.getElementById('invoice-amount').value.trim();
-      const note = document.getElementById('invoice-note').value.trim();
-      if (!customer || !item || !amount) return showMessage('Enter invoice customer, item, and amount.', 'warn');
-      latestInvoiceAmount = amount;
-      document.getElementById('invoice-preview').innerHTML = `
-        <strong>${profile.business_name || 'Business Express'}</strong>
-        <p><strong>Customer:</strong> ${customer}</p>
-        <p><strong>Item:</strong> ${item}</p>
-        <p><strong>Amount:</strong> GHS ${Number(amount).toLocaleString()}</p>
-        <p><strong>Note:</strong> ${note || 'None'}</p>
-      `;
-      renderAll();
-      showMessage('Invoice created.', 'success');
-    }
-
-    async function checkSession() {
-      try {
-        const { data } = await supabaseClient.auth.getSession();
-        if (data.session?.user) {
-          currentUser = data.session.user;
-          profile = currentUser.user_metadata || {};
-          authView.classList.add('hidden');
-          appView.classList.remove('hidden');
-          await loadData();
-          switchSection('dashboard');
-        }
-      } catch {}
-    }
-
-    document.getElementById('show-login').onclick = () => switchAuth('login');
-    document.getElementById('show-signup').onclick = () => switchAuth('signup');
-    document.querySelectorAll('#side-nav button').forEach(btn => {
-      btn.onclick = () => switchSection(btn.dataset.view);
-    });
-
-    document.getElementById('login-form').onsubmit = async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value.trim();
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return showMessage(error.message, 'error');
-      currentUser = data.user;
-      profile = currentUser.user_metadata || {};
-      authView.classList.add('hidden');
-      appView.classList.remove('hidden');
-      await loadData();
-      switchSection('dashboard');
-      showMessage('Login successful.', 'success');
-    };
-
-    document.getElementById('signup-form').onsubmit = async (e) => {
-      e.preventDefault();
-      const full_name = document.getElementById('signup-name').value.trim();
-      const business_name = document.getElementById('signup-business').value.trim();
-      const phone = document.getElementById('signup-phone').value.trim();
-      const email = document.getElementById('signup-email').value.trim();
-      const password = document.getElementById('signup-password').value.trim();
-      const confirm = document.getElementById('signup-confirm').value.trim();
-      if (password !== confirm) return showMessage('Passwords do not match.', 'error');
-      const { error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name, business_name, phone } }
-      });
-      if (error) return showMessage(error.message, 'error');
-      showMessage('Account created. Check your email if confirmation is required.', 'success');
-      switchAuth('login');
-    };
-
-    document.getElementById('logout-btn').onclick = async () => {
-      await supabaseClient.auth.signOut();
-      currentUser = null;
-      profile = {};
-      authView.classList.remove('hidden');
-      appView.classList.add('hidden');
-      switchAuth('login');
-      showMessage('Logged out.', 'success');
-    };
-
-    document.getElementById('add-customer-btn').onclick = addCustomer;
-    document.getElementById('add-payment-btn').onclick = addPayment;
-    document.getElementById('add-service-btn').onclick = addService;
-    document.getElementById('create-invoice-btn').onclick = createInvoice;
-    document.getElementById('print-invoice-btn').onclick = () => window.print();
-
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        currentUser = session.user;
-        profile = currentUser.user_metadata || {};
-      }
-    });
-
-    switchAuth('login');
-    checkSession();
-  </script></body>
+</body>
 </html>
